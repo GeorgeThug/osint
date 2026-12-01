@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: osint
+      POSTGRES_USER: osint
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U osint -d osint']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  collector:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: '5432'
+      PGDATABASE: osint
+      PGUSER: osint
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DATABASE_URL: ''
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+  grafana:
+    profiles: [demo]
+    image: grafana/grafana:12.0.2
+    ports:
+      - '127.0.0.1:${GRAFANA_PORT:-3001}:3000'
+    volumes:
+      - grafdata:/var/lib/grafana
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  dbdata:
+  grafdata:

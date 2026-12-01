@@ -1,0 +1,24 @@
+{
+  "snapshot_date": "2026-12-01",
+  "unique_bulletins": 68576,
+  "PU": 53522,
+  "BU": 15022,
+  "SA": 32,
+  "revision_gt_1": 21770,
+  "max_revision": 66,
+  "requested": 53522,
+  "received": 53522,
+  "missing": 0,
+  "unique_cve": 46720,
+  "valid_cve_links": 344038,
+  "invalid_cve_links": 904,
+  "severity": {
+    "Medium": 22994,
+    "High": 17780,
+    "Critical": 4112,
+    "Low": 1712,
+    "Unknown": 122
+  },
+  "pu_with_valid_cve_percent": 61.56,
+  "note": "Historical aggregate results transcribed from the completed study; not the raw API snapshot."
+}

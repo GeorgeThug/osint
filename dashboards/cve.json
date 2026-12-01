@@ -1,0 +1,601 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_ALT",
+      "label": "OSINT PostgreSQL",
+      "description": "Выберите уже работающий PostgreSQL",
+      "type": "datasource",
+      "pluginId": "grafana-postgresql-datasource",
+      "pluginName": "PostgreSQL"
+    }
+  ],
+  "id": null,
+  "uid": "alt-linux-cve-all",
+  "title": "OSINT | ALT Linux — анализ CVE",
+  "tags": [
+    "OSINT",
+    "ALT Linux"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "editable": true,
+  "refresh": "",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "year",
+        "label": "Год в ID",
+        "type": "custom",
+        "query": "2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "All",
+            "value": "$__all",
+            "selected": true
+          },
+          {
+            "text": "2013",
+            "value": "2013",
+            "selected": false
+          },
+          {
+            "text": "2014",
+            "value": "2014",
+            "selected": false
+          },
+          {
+            "text": "2015",
+            "value": "2015",
+            "selected": false
+          },
+          {
+            "text": "2016",
+            "value": "2016",
+            "selected": false
+          },
+          {
+            "text": "2017",
+            "value": "2017",
+            "selected": false
+          },
+          {
+            "text": "2018",
+            "value": "2018",
+            "selected": false
+          },
+          {
+            "text": "2019",
+            "value": "2019",
+            "selected": false
+          },
+          {
+            "text": "2020",
+            "value": "2020",
+            "selected": false
+          },
+          {
+            "text": "2021",
+            "value": "2021",
+            "selected": false
+          },
+          {
+            "text": "2022",
+            "value": "2022",
+            "selected": false
+          },
+          {
+            "text": "2023",
+            "value": "2023",
+            "selected": false
+          },
+          {
+            "text": "2024",
+            "value": "2024",
+            "selected": false
+          },
+          {
+            "text": "2025",
+            "value": "2025",
+            "selected": false
+          },
+          {
+            "text": "2026",
+            "value": "2026",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Уникальные CVE",
+      "description": "Валидные CVE из полученных пакетных бюллетеней; каждый CVE считается один раз в выбранном периоде.",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_ALT}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_ALT}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT l.cve) AS value\nFROM alt_cve_links l JOIN alt_cve_packages p USING (bulletin_id)\nWHERE l.is_valid AND p.id_year IN (${year:csv})"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "High + Critical",
+      "description": "Уникальные валидные CVE, у которых есть хотя бы одна оценка HIGH или CRITICAL.",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_ALT}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_ALT}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT l.cve) AS value\nFROM alt_cve_links l JOIN alt_cve_packages p USING (bulletin_id)\nWHERE l.is_valid AND l.severity IN ('HIGH','CRITICAL')\nAND p.id_year IN (${year:csv})"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Покрытие выгрузки PU",
+      "description": "Доля полученных пакетных бюллетеней от числа PU в исходном каталоге.",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_ALT}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_ALT}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(100.0 * COUNT(p.bulletin_id) / NULLIF(COUNT(*),0),2) AS value\nFROM alt_bulletins b LEFT JOIN alt_cve_packages p ON b.base_id=p.bulletin_id\nWHERE b.kind='PU' AND b.id_year IN (${year:csv})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Доля PU с CVE",
+      "description": "Доля полученных PU, содержащих хотя бы один валидный CVE.",
+      "type": "gauge",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_ALT}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [],
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_ALT}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(100.0 * COUNT(DISTINCT l.bulletin_id)\n    / NULLIF(COUNT(DISTINCT p.bulletin_id),0),2) AS value\nFROM alt_cve_packages p LEFT JOIN alt_cve_links l\n    ON p.bulletin_id=l.bulletin_id AND l.is_valid\nWHERE p.id_year IN (${year:csv})"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Распределение CVE по критичности",
+      "description": "Каждый валидный CVE учитывается один раз; при расхождении берётся максимальная известная категория. Unknown — нет известной категории.",
+      "type": "piechart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_ALT}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 10,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Low"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "pieType": "donut",
+        "displayLabels": [
+          "name",
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_ALT}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH ranked AS (\n    SELECT l.cve, MAX(CASE l.severity\n        WHEN 'CRITICAL' THEN 4 WHEN 'HIGH' THEN 3\n        WHEN 'MEDIUM' THEN 2 WHEN 'LOW' THEN 1 ELSE 0 END) AS rank\n    FROM alt_cve_links l JOIN alt_cve_packages p USING (bulletin_id)\n    WHERE l.is_valid AND p.id_year IN (${year:csv})\n    GROUP BY l.cve\n)\nSELECT COUNT(*) FILTER (WHERE rank=4) AS \"Critical\",\nCOUNT(*) FILTER (WHERE rank=3) AS \"High\",\nCOUNT(*) FILTER (WHERE rank=2) AS \"Medium\",\nCOUNT(*) FILTER (WHERE rank=1) AS \"Low\",\nCOUNT(*) FILTER (WHERE rank=0) AS \"Unknown\"\nFROM ranked"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Топ-10 пакетов по числу CVE",
+      "description": "Количество различных валидных CVE, связанных с пакетными бюллетенями. Один CVE может относиться к нескольким пакетам.",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_ALT}"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 5,
+        "w": 14,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xField": "package"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_ALT}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT p.package_name AS package, COUNT(DISTINCT l.cve) AS total\nFROM alt_cve_links l JOIN alt_cve_packages p USING (bulletin_id)\nWHERE l.is_valid AND p.id_year IN (${year:csv})\nGROUP BY p.package_name ORDER BY total DESC, package LIMIT 10"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Уникальные CVE по годам бюллетеней",
+      "description": "Год извлечён из ID бюллетеня, не из даты раскрытия CVE. Один CVE может учитываться в нескольких годах. 2026 — неполный год.",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${DS_ALT}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xField": "year"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${DS_ALT}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT p.id_year::text AS year, COUNT(DISTINCT l.cve) AS total\nFROM alt_cve_packages p LEFT JOIN alt_cve_links l\n    ON p.bulletin_id=l.bulletin_id AND l.is_valid\nWHERE p.id_year IN (${year:csv})\nGROUP BY p.id_year ORDER BY p.id_year"
+        }
+      ]
+    }
+  ]
+}
